@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Продвинутый Кликер</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            background: linear-gradient(to right, #ff9966, #ff5e62);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .game-area {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .click-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .score-container {
+            background: linear-gradient(to right, #0f3460, #1a1a2e);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            width: 100%;
+        }
+        
+        #score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #4ecca3;
+        }
+        
+        #click-btn {
+            background: linear-gradient(to right, #ff9966, #ff5e62);
+            border: none;
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.1s, box-shadow 0.1s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #click-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(30deg);
+            transition: all 0.3s;
+        }
+        
+        #click-btn:hover::after {
+            transform: rotate(30deg) translate(10px, 10px);
+        }
+        
+        #click-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        #click-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .upgrades-section {
+            flex: 2;
+        }
+        
+        .upgrades-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .upgrade-category {
+            background: rgba(26, 26, 46, 0.6);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .category-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4ecca3;
+            color: #4ecca3;
+        }
+        
+        .upgrade {
+            background: rgba(15, 52, 96, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid #4ecca3;
+        }
+        
+        .upgrade:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .upgrade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .upgrade-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff9966;
+        }
+        
+        .upgrade-level {
+            background: #4ecca3;
+            color: #1a1a2e;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .upgrade-description {
+            margin-bottom: 10px;
+            color: #ddd;
+            font-size: 0.9rem;
+        }
+        
+        .upgrade-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .upgrade-effect {
+            color: #4ecca3;
+        }
+        
+        .upgrade-cost {
+            color: #ff9966;
+            font-weight: bold;
+        }
+        
+        .upgrade-btn {
+            background: linear-gradient(to right, #4ecca3, #2c9680);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .upgrade-btn:hover {
+            background: linear-gradient(to right, #2c9680, #4ecca3);
+            transform: translateY(-2px);
+        }
+        
+        .upgrade-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(15, 52, 96, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-item:last-child {
+            border-right: none;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4ecca3;
+            margin-top: 5px;
+        }
+        
+        .stat-name {
+            color: #ff9966;
+            font-size: 0.9rem;
+        }
+        
+        .prestige-section {
+            background: linear-gradient(to right, #0f3460, #1a1a2e);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+        }
+        
+        .prestige-btn {
+            background: linear-gradient(to right, #ff9966, #ff5e62);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+        
+        .prestige-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 94, 98, 0.4);
+        }
+        
+        .prestige-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        @media (max-width: 900px) {
+            .game-area {
+                flex-direction: column;
+            }
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.7;
+            z-index: 100;
+        }
+        
+        .floating-text {
+            position: absolute;
+            color: #ffaa00;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 100;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+        
+        .achievement-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(to right, #4ecca3, #2c9680);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(100%);
+            transition: transform 0.5s;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        .achievement-toast.show {
+            transform: translateX(0);
+        }
+        
+        .save-load {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        .save-load button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #4ecca3;
+            color: #1a1a2e;
+            transition: all 0.2s;
+        }
+        
+        .save-load button:hover {
+            background: #2c9680;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Продвинутый Кликер</h1>
+            <p>Зарабатывайте очки, улучшайте свои возможности и достигайте новых вершин!</p>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-name">Всего очков</div>
+                <div class="stat-value" id="total-score">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-name">Очков за клик</div>
+                <div class="stat-value" id="cpc">1</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-name">Очков в секунду</div>
+                <div class="stat-value" id="cps">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-name">Множитель</div>
+                <div class="stat-value" id="multiplier">1x</div>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <div class="click-section">
+                <div class="score-container">
+                    <h2>Текущие очки:</h2>
+                    <div id="score">0</div>
+                </div>
+                
+                <button id="click-btn">КЛИКАЙ!</button>
+                
+                <div class="save-load">
+                    <button id="save-btn">Сохранить</button>
+                    <button id="load-btn">Загрузить</button>
+                    <button id="reset-btn">Сбросить</button>
+                </div>
+            </div>
+            
+            <div class="upgrades-section">
+                <div class="upgrades-container">
+                    <div class="upgrade-category">
+                        <h3 class="category-title">Улучшения клика</h3>
+                        
+                        <div class="upgrade" id="click-power">
+                            <div class="upgrade-header">
+                                <div class="upgrade-name">Сила клика</div>
+                                <div class="upgrade-level">Ур. 1</div>
+                            </div>
+                            <div class="upgrade-description">Увеличивает количество очков за каждый клик</div>
+                            <div class="upgrade-stats">
+                                <div class="upgrade-effect">+1 очко за клик</div>
+                                <div class="upgrade-cost">Стоимость: 15</div>
+                            </div>
+                            <button class="upgrade-btn">Купить</button>
+                        </div>
+                        
+                        <div class="upgrade" id="double-click">
+                            <div class="upgrade-header">
+                                <div class="upgrade-name">Двойной клик</div>
+                                <div class="upgrade-level">Ур. 0</div>
+                            </div>
+                            <div class="upgrade-description">Шанс удвоить очки от клика</div>
+                            <div class="upgrade-stats">
+                                <div class="upgrade-effect">10% шанс</div>
+                                <div class="upgrade-cost">Стоимость: 100</div>
+                            </div>
+                            <button class="upgrade-btn">Купить</button>
+                        </div>
+                        
+                        <div class="upgrade" id="critical-click">
+                            <div class="upgrade-header">
+                                <div class="upgrade-name">Критический удар</div>
+                                <div class="upgrade-level">Ур. 0</div>
+                            </div>
+                            <div class="upgrade-description">Шанс нанести критический удар с множителем x5</div>
+                            <div class="upgrade-stats">
+                                <div class="upgrade-effect">5% шанс</div>
+                                <div class="upgrade-cost">Стоимость: 200</div>
+                            </div>
+                            <button class="upgrade-btn">Купить</button>
+                        </div>
+                    </div>
+                    
+                    <div class="upgrade-category">
+                        <h3 class="category-title">Автоматизация</h3>
+                        
+                        <div class="upgrade" id="auto-clicker">
+                            <div class="upgrade-header">
+                                <div class="upgrade-name">Автокликер</div>
+                                <div class="upgrade-level">Ур. 0</div>
+                            </div>
+                            <div class="upgrade-description">Автоматически кликает каждую секунду</div>
+                            <div class="upgrade-stats">
+                                <div class="upgrade-effect">0.5 очков/сек</div>
+                                <div class="upgrade-cost">Стоимость: 50</div>
+                            </div>
+                            <button class="upgrade-btn">Купить</button>
+                        </div>
+                        
+                        <div class="upgrade" id="click-farm">
+                            <div class="upgrade-header">
+                                <div class="upgrade-name">Ферма кликов</div>
+                                <div class="upgrade-level">Ур. 0</div>
+                            </div>
+                            <div class="upgrade-description">Генерирует очки каждую секунду</div>
+                            <div class="upgrade-stats">
+                                <div class="upgrade-effect">2 очков/сек</div>
+                                <div class="upgrade-cost">Стоимость: 300</div>
+                            </div>
+                            <button class="upgrade-btn">Купить</button>
+                        </div>
+                        
+                        <div class="upgrade" id="click-factory">
+                            <div class="upgrade-header">
+                                <div class="upgrade-name">Фабрика кликов</div>
+                                <div class="upgrade-level">Ур. 0</div>
+                            </div>
+                            <div class="upgrade-description">Производит большое количество очков каждую секунду</div>
+                            <div class="upgrade-stats">
+                                <div class="upgrade-effect">10 очков/сек</div>
+                                <div class="upgrade-cost">Стоимость: 1000</div>
+                            </div>
+                            <button class="upgrade-btn">Купить</button>
+                        </div>
+                    </div>
+                    
+                    <div class="upgrade-category">
+                        <h3 class="category-title">Множители</h3>
+                        
+                        <div class="upgrade" id="multiplier">
+                            <div class="upgrade-header">
+                                <div class="upgrade-name">Базовый множитель</div>
+                                <div class="upgrade-level">Ур. 1</div>
+                            </div>
+                            <div class="upgrade-description">Увеличивает эффективность всех улучшений</div>
+                            <div class="upgrade-stats">
+                                <div class="upgrade-effect">x1.2 ко всем улучшениям</div>
+                                <div class="upgrade-cost">Стоимость: 150</div>
+                            </div>
+                            <button class="upgrade-btn">Купить</button>
+                        </div>
+                        
+                        <div class="upgrade" id="golden-multiplier">
+                            <div class="upgrade-header">
+                                <div class="upgrade-name">Золотой множитель</div>
+                                <div class="upgrade-level">Ур. 0</div>
+                            </div>
+                            <div class="upgrade-description">Умножает все ваши доходы</div>
+                            <div class="upgrade-stats">
+                                <div class="upgrade-effect">x1.5 ко всем доходам</div>
+                                <div class="upgrade-cost">Стоимость: 500</div>
+                            </div>
+                            <button class="upgrade-btn">Купить</button>
+                        </div>
+                        
+                        <div class="upgrade" id="prestige-multiplier">
+                            <div class="upgrade-header">
+                                <div class="upgrade-name">Множитель престижа</div>
+                                <div class="upgrade-level">Ур. 0</div>
+                            </div>
+                            <div class="upgrade-description">Дает постоянный множитель после престижа</div>
+                            <div class="upgrade-stats">
+                                <div class="upgrade-effect">x2.0 после престижа</div>
+                                <div class="upgrade-cost">Стоимость: 5000</div>
+                            </div>
+                            <button class="upgrade-btn">Купить</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="prestige-section">
+            <h2>Система престижа</h2>
+            <p>Сбросьте свой прогресс в обмен на постоянные бонусы!</p>
+            <p>Требуется: <span id="prestige-requirement">10000</span> очков</p>
+            <p>Бонус после престижа: <span id="prestige-bonus">x1.0</span></p>
+            <button id="prestige-btn" class="prestige-btn" disabled>Престиж</button>
+        </div>
+    </div>
+    
+    <div class="achievement-toast" id="achievement-toast">
+        <div class="achievement-title">Достижение разблокировано!</div>
+        <div class="achievement-desc" id="achievement-desc">Получите 100 очков</div>
+    </div>
+
+    <script>
+        // Игровые переменные
+        let score = 0;
+        let totalScore = 0;
+        let clickPower = 1;
+        let autoClicker = 0;
+        let clickFarm = 0;
+        let clickFactory = 0;
+        let multiplier = 1;
+        let prestigeMultiplier = 1;
+        
+        // Шансы улучшений
+        let doubleClickChance = 0;
+        let criticalChance = 0;
+        
+        // Уровни улучшений
+        const upgradeLevels = {
+            'click-power': 1,
+            'double-click': 0,
+            'critical-click': 0,
+            'auto-clicker': 0,
+            'click-farm': 0,
+            'click-factory': 0,
+            'multiplier': 1,
+            'golden-multiplier': 0,
+            'prestige-multiplier': 0
+        };
+        
+        // Стоимость улучшений
+        const upgradeCosts = {
+            'click-power': 15,
+            'double-click': 100,
+            'critical-click': 200,
+            'auto-clicker': 50,
+            'click-farm': 300,
+            'click-factory': 1000,
+            'multiplier': 150,
+            'golden-multiplier': 500,
+            'prestige-multiplier': 5000
+        };
+        
+        // Эффекты улучшений
+        const upgradeEffects = {
+            'click-power': 1,
+            'double-click': 0.1,
+            'critical-click': 0.05,
+            'auto-clicker': 0.5,
+            'click-farm': 2,
+            'click-factory': 10,
+            'multiplier': 0.2,
+            'golden-multiplier': 0.5,
+            'prestige-multiplier': 1.0
+        };
+        
+        // Достижения
+        const achievements = [
+            { id: 'first-click', name: 'Первые шаги', desc: 'Сделайте первый клик', earned: false },
+            { id: '100-points', name: 'Новичок', desc: 'Заработайте 100 очков', earned: false },
+            { id: '1000-points', name: 'Опытный', desc: 'Заработайте 1000 очков', earned: false },
+            { id: 'first-upgrade', name: 'Улучшатель', desc: 'Купите первое улучшение', earned: false },
+            { id: 'auto-upgrade', name: 'Автоматизатор', desc: 'Купите первое автоматическое улучшение', earned: false }
+        ];
+        
+        // Элементы DOM
+        const scoreElement = document.getElementById('score');
+        const totalScoreElement = document.getElementById('total-score');
+        const clickBtn = document.getElementById('click-btn');
+        const cpsElement = document.getElementById('cps');
+        const cpcElement = document.getElementById('cpc');
+        const multiplierElement = document.getElementById('multiplier');
+        const prestigeBtn = document.getElementById('prestige-btn');
+        const prestigeRequirementElement = document.getElementById('prestige-requirement');
+        const prestigeBonusElement = document.getElementById('prestige-bonus');
+        const achievementToast = document.getElementById('achievement-toast');
+        const achievementDescElement = document.getElementById('achievement-desc');
+        
+        // Кнопки сохранения/загрузки
+        const saveBtn = document.getElementById('save-btn');
+        const loadBtn = document.getElementById('load-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        // Инициализация игры
+        function initGame() {
+            // Инициализация улучшений
+            initUpgrades();
+            
+            // Обработчик клика по основной кнопке - ЭТО БЫЛО ОТСУТСТВОВАЛО
+            clickBtn.addEventListener('click', handleClick);
+            
+            // Обработчики для кнопок сохранения/загрузки
+            saveBtn.addEventListener('click', saveGame);
+            loadBtn.addEventListener('click', loadGame);
+            resetBtn.addEventListener('click', resetGame);
+            
+            // Обработчик для кнопки престижа
+            prestigeBtn.addEventListener('click', prestige);
+            
+            // Запуск автоматического дохода
+            setInterval(autoIncome, 1000);
+            
+            // Обновление интерфейса
+            updateScore();
+            
+            // Инициализация улучшений в интерфейсе
+            for (const upgradeId in upgradeLevels) {
+                updateUpgradeUI(upgradeId);
+            }
+        }
+        
+        // Инициализация улучшений
+        function initUpgrades() {
+            for (const upgradeId in upgradeLevels) {
+                const upgradeElement = document.getElementById(upgradeId);
+                if (upgradeElement) {
+                    const btn = upgradeElement.querySelector('.upgrade-btn');
+                    btn.addEventListener('click', () => buyUpgrade(upgradeId));
+                    
+                    // Применяем начальные эффекты улучшений
+                    applyUpgradeEffect(upgradeId);
+                }
+            }
+        }
+        
+        // Покупка улучшения
+        function buyUpgrade(upgradeId) {
+            const cost = upgradeCosts[upgradeId];
+            
+            if (score >= cost) {
+                score -= cost;
+                upgradeLevels[upgradeId]++;
+                
+                // Увеличиваем стоимость улучшения
+                upgradeCosts[upgradeId] = Math.floor(cost * 1.5);
+                
+                // Применяем эффект улучшения
+                applyUpgradeEffect(upgradeId);
+                
+                // Обновляем интерфейс
+                updateUpgradeUI(upgradeId);
+                updateScore();
+                
+                // Проверяем достижения
+                checkAchievements();
+            }
+        }
+        
+        // Применение эффекта улучшения
+        function applyUpgradeEffect(upgradeId) {
+            const effect = upgradeEffects[upgradeId];
+            const level = upgradeLevels[upgradeId];
+            
+            switch(upgradeId) {
+                case 'click-power':
+                    clickPower = 1 + (effect * level);
+                    break;
+                case 'double-click':
+                    doubleClickChance = effect * level;
+                    break;
+                case 'critical-click':
+                    criticalChance = effect * level;
+                    break;
+                case 'auto-clicker':
+                    autoClicker = effect * level;
+                    break;
+                case 'click-farm':
+                    clickFarm = effect * level;
+                    break;
+                case 'click-factory':
+                    clickFactory = effect * level;
+                    break;
+                case 'multiplier':
+                    multiplier = 1 + (effect * level);
+                    break;
+                case 'golden-multiplier':
+                    // Этот множитель применяется в calculateIncome
+                    break;
+                case 'prestige-multiplier':
+                    // Этот множитель применяется после престижа
+                    break;
+            }
+        }
+        
+        // Обновление интерфейса улучшения
+        function updateUpgradeUI(upgradeId) {
+            const upgradeElement = document.getElementById(upgradeId);
+            if (!upgradeElement) return;
+            
+            const levelElement = upgradeElement.querySelector('.upgrade-level');
+            const costElement = upgradeElement.querySelector('.upgrade-cost');
+            const effectElement = upgradeElement.querySelector('.upgrade-effect');
+            const btn = upgradeElement.querySelector('.upgrade-btn');
+            
+            levelElement.textContent = `Ур. ${upgradeLevels[upgradeId]}`;
+            costElement.textContent = `Стоимость: ${upgradeCosts[upgradeId]}`;
+            
+            // Обновляем описание эффекта в зависимости от улучшения
+            switch(upgradeId) {
+                case 'click-power':
+                    effectElement.textContent = `+${(upgradeEffects[upgradeId] * upgradeLevels[upgradeId]).toFixed(1)} очков за клик`;
+                    break;
+                case 'double-click':
+                    effectElement.textContent = `${(upgradeEffects[upgradeId] * upgradeLevels[upgradeId] * 100).toFixed(1)}% шанс`;
+                    break;
+                case 'critical-click':
+                    effectElement.textContent = `${(upgradeEffects[upgradeId] * upgradeLevels[upgradeId] * 100).toFixed(1)}% шанс`;
+                    break;
+                case 'auto-clicker':
+                    effectElement.textContent = `${(upgradeEffects[upgradeId] * upgradeLevels[upgradeId]).toFixed(1)} очков/сек`;
+                    break;
+                case 'click-farm':
+                    effectElement.textContent = `${(upgradeEffects[upgradeId] * upgradeLevels[upgradeId]).toFixed(1)} очков/сек`;
+                    break;
+                case 'click-factory':
+                    effectElement.textContent = `${(upgradeEffects[upgradeId] * upgradeLevels[upgradeId]).toFixed(1)} очков/сек`;
+                    break;
+                case 'multiplier':
+                    effectElement.textContent = `x${(1 + upgradeEffects[upgradeId] * upgradeLevels[upgradeId]).toFixed(1)} ко всем улучшениям`;
+                    break;
+                case 'golden-multiplier':
+                    effectElement.textContent = `x${(1 + upgradeEffects[upgradeId] * upgradeLevels[upgradeId]).toFixed(1)} ко всем доходам`;
+                    break;
+                case 'prestige-multiplier':
+                    effectElement.textContent = `x${(1 + upgradeEffects[upgradeId] * upgradeLevels[upgradeId]).toFixed(1)} после престижа`;
+                    break;
+            }
+            
+            // Проверяем, можем ли купить улучшение
+            btn.disabled = score < upgradeCosts[upgradeId];
+        }
+        
+        // Расчет дохода
+        function calculateIncome() {
+            let income = 0;
+            
+            // Автоматические источники дохода
+            income += autoClicker;
+            income += clickFarm;
+            income += clickFactory;
+            
+            // Применяем множители
+            income *= multiplier;
+            
+            // Золотой множитель
+            if (upgradeLevels['golden-multiplier'] > 0) {
+                income *= (1 + upgradeEffects['golden-multiplier'] * upgradeLevels['golden-multiplier']);
+            }
+            
+            // Множитель престижа
+            income *= prestigeMultiplier;
+            
+            return income;
+        }
+        
+        // Обработка клика - ОСНОВНАЯ ФУНКЦИЯ, КОТОРАЯ НЕ РАБОТАЛА
+        function handleClick() {
+            let clickValue = clickPower;
+            
+            // Применяем базовые множители
+            clickValue *= multiplier;
+            
+            // Применяем золотой множитель
+            if (upgradeLevels['golden-multiplier'] > 0) {
+                clickValue *= (1 + upgradeEffects['golden-multiplier'] * upgradeLevels['golden-multiplier']);
+            }
+            
+            // Применяем множитель престижа
+            clickValue *= prestigeMultiplier;
+            
+            // Проверяем двойной клик
+            if (Math.random() < doubleClickChance) {
+                clickValue *= 2;
+                showFloatingText("ДВОЙНОЙ КЛИК!", clickBtn, "#ffaa00");
+            }
+            
+            // Проверяем критический удар
+            if (Math.random() < criticalChance) {
+                clickValue *= 5;
+                showFloatingText("КРИТИЧЕСКИЙ УДАР!", clickBtn, "#ff0000");
+            }
+            
+            // Добавляем очки
+            score += clickValue;
+            totalScore += clickValue;
+            
+            // Обновляем интерфейс
+            updateScore();
+            
+            // Создаем частицы
+            createParticles();
+            
+            // Проверяем достижения
+            checkAchievements();
+        }
+        
+        // Автоматический доход
+        function autoIncome() {
+            if (calculateIncome() > 0) {
+                score += calculateIncome();
+                totalScore += calculateIncome();
+                updateScore();
+            }
+        }
+        
+        // Обновление счета
+        function updateScore() {
+            scoreElement.textContent = Math.floor(score);
+            totalScoreElement.textContent = Math.floor(totalScore);
+            
+            // Обновляем CPS и CPC
+            cpsElement.textContent = calculateIncome().toFixed(1);
+            cpcElement.textContent = clickPower.toFixed(1);
+            
+            // Обновляем множитель
+            let totalMultiplier = multiplier * prestigeMultiplier;
+            if (upgradeLevels['golden-multiplier'] > 0) {
+                totalMultiplier *= (1 + upgradeEffects['golden-multiplier'] * upgradeLevels['golden-multiplier']);
+            }
+            multiplierElement.textContent = totalMultiplier.toFixed(1) + 'x';
+            
+            // Обновляем кнопки улучшений
+            for (const upgradeId in upgradeLevels) {
+                const upgradeElement = document.getElementById(upgradeId);
+                if (upgradeElement) {
+                    const btn = upgradeElement.querySelector('.upgrade-btn');
+                    if (btn) {
+                        btn.disabled = score < upgradeCosts[upgradeId];
+                    }
+                }
+            }
+            
+            // Обновляем кнопку престижа
+            const prestigeRequirement = 10000;
+            prestigeRequirementElement.textContent = prestigeRequirement;
+            prestigeBtn.disabled = totalScore < prestigeRequirement;
+            
+            // Рассчитываем бонус престижа
+            let prestigeBonus = 1;
+            if (upgradeLevels['prestige-multiplier'] > 0) {
+                prestigeBonus += upgradeEffects['prestige-multiplier'] * upgradeLevels['prestige-multiplier'];
+            }
+            prestigeBonusElement.textContent = `x${prestigeBonus.toFixed(1)}`;
+        }
+        
+        // Показ всплывающего текста
+        function showFloatingText(text, element, color) {
+            const floatingText = document.createElement('div');
+            floatingText.classList.add('floating-text');
+            floatingText.textContent = text;
+            floatingText.style.color = color;
+            
+            const rect = element.getBoundingClientRect();
+            floatingText.style.left = `${rect.left + rect.width/2}px`;
+            floatingText.style.top = `${rect.top}px`;
+            
+            document.body.appendChild(floatingText);
+            
+            let position = 0;
+            const animate = () => {
+                position += 2;
+                floatingText.style.transform = `translate(-50%, -${position}px)`;
+                floatingText.style.opacity = `${1 - position/100}`;
+                
+                if (position < 100) {
+                    requestAnimationFrame(animate);
+                } else {
+                    floatingText.remove();
+                }
+            };
+            
+            animate();
+        }
+        
+        // Создание частиц
+        function createParticles() {
+            for (let i = 0; i < 5; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 10 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Случайный цвет частицы
+                const colors = ['#ff9966', '#ff5e62', '#4ecca3', '#6a11cb'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
